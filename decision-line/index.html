@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>결정선 | Decision Line</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17243c;--muted:#586981;--line:#dce3ed;--tint:#eef4ff;--accent:#2859dd;--hover:#1943b8;--ok:#087761;--paper:#f7f9fc;--shadow:0 14px 38px #1d36650b,0 3px 8px #1d366505}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.024em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,h4,p,ol,ul,figure{margin:0}h1,h2,h3,h4,b,strong{font-weight:750}a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+button,select,input[type=checkbox],label:has(input[type=checkbox]){cursor:pointer}
+button{padding:0;border:0;background:none}button,a,input,select,textarea{touch-action:manipulation}
+button:disabled{cursor:default;opacity:.53}
+:focus-visible{outline:3px solid #ef831b;outline-offset:3px}
+[hidden]{display:none!important}.wrap{width:min(1120px,calc(100% - 80px));margin:auto}
+.flex,.between,.btn,.link,.brand,.tag,.step,.label,.actions{display:flex;align-items:center;gap:9px}
+.between{justify-content:space-between}.actions{flex-wrap:wrap}.icon{width:18px;height:18px;flex:none}
+.top{background:#fff;border-bottom:1px solid var(--line)}.top nav{min-height:68px}
+.brand{font-size:17px;font-weight:800;gap:10px;letter-spacing:-.04em}
+.brand small{padding-left:15px;margin-left:5px;border-left:1px solid var(--line);font-weight:550;color:var(--muted);font-size:14px}
+.back,.link{font-size:14px;font-weight:650;min-height:42px;gap:7px}.back{color:var(--muted)}.link,.back:hover,.eyebrow{color:var(--accent)}
+.link:hover,.back:hover{text-decoration:underline;text-underline-offset:4px}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:36px 0 32px}
+.eyebrow,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.085em;font-size:12px;font-weight:700}
+.eyebrow{display:flex;align-items:center;gap:10px;text-transform:uppercase}.eyebrow:before{content:'';width:24px;height:2px;background:currentColor}
+h1{font-size:clamp(36px,4vw,52px);line-height:1.2;letter-spacing:-.058em;margin:11px 0;font-weight:800}h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);font-size:16px;line-height:1.65}.hero-art{width:32%;max-width:328px;flex:none;margin:-22px 2% -20px 0}
+.shell{border:1px solid #d5dfea;background:#fff;border-radius:20px;box-shadow:var(--shadow);scroll-margin:20px}
+.steps{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:0 30px}
+.step{position:relative;padding:20px 7px;gap:10px;font-size:16px;font-weight:700;color:var(--muted)}
+.step span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:9px;background:#edf1f6;font:700 14px ui-monospace,monospace}
+.step[aria-current],.step:hover{color:var(--accent)}.step[aria-current] span{background:var(--accent);color:white}
+.step[aria-current]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--accent);border-radius:3px}
+.steps>.icon{color:#a8b4c6;width:16px}.tag{display:inline-flex;gap:6px;font-size:12px;font-weight:700;color:var(--accent);background:var(--tint);border-radius:30px;padding:5px 11px}
+h2{font-size:21px;letter-spacing:-.04em;line-height:1.35}h3{font-size:17px;line-height:1.4}
+.sub,.status,.caption{font-size:13px;color:var(--muted)}.sub{margin:5px 0 19px}.status{margin-top:12px;line-height:1.55;min-height:21px}.good{color:var(--ok)}.warn{color:#a24a0b}
+.btn{display:inline-flex;justify-content:center;padding:11px 16px;min-height:46px;border-radius:10px;border:1px solid #cbd6e4;background:#fff;font-size:14px;font-weight:700;gap:7px;transition:background .16s,transform .16s,border-color .16s}
+.btn:not(:disabled):hover{background:var(--tint);border-color:var(--accent)}.btn:not(:disabled):active{transform:scale(.975)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white;box-shadow:0 2px 4px #1b409519}
+.btn.primary:not(:disabled):hover{background:var(--hover)}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);flex:none;margin:0}
+input:not([type=checkbox]),textarea,select{min-width:0;width:100%;border:1px solid #c8d4e2;border-radius:9px;padding:10px 12px;background:white;min-height:44px}
+textarea{display:block;resize:vertical;line-height:1.65}
+.label{font-size:14px;font-weight:700;margin:16px 0 7px}
+footer{padding:24px 0 34px;color:var(--muted);font-size:13px}
+@keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}.enter{animation:enter .25s ease-out}
+@media(max-width:940px){.wrap{width:calc(100% - 44px)}.steps{padding:0 18px;gap:8px}.step{font-size:14px}.hero-art{margin-right:0;width:28%}}
+@media(max-width:740px){
+.wrap{width:calc(100% - 28px)}.top nav{min-height:58px}.brand{font-size:16px;gap:6px}.brand small{display:none}.back{font-size:13px}
+.hero{padding:26px 4px 24px}.hero-art{display:none}h1{font-size:clamp(26px,7.4vw,37px);margin:9px 0}.hero p{font-size:14px}.eyebrow{font-size:11px}
+.shell{border-radius:15px;scroll-margin:8px}.steps{padding:0 10px;gap:0;justify-content:space-around}.steps>.icon{display:none}
+.step{flex:1;justify-content:center;padding:15px 0;font-size:13px;gap:5px}.step span{min-width:23px;height:23px;border-radius:7px;font-size:12px}
+.btn{padding:11px 12px}.btn,.link{font-size:14px}h2{font-size:19px}
+footer.between{flex-direction:column;align-items:start;gap:2px}input:not([type=checkbox]),textarea,select{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+:root{--accent:#214fc8;--hover:#163b9e;--paper:#f5f7fc;--tint:#eaf0ff;--edge:#ced8e9}
+html{scroll-padding:14px}
+body{font-size:15px}
+.wrap{max-width:1120px}
+h1{font-size:clamp(33px,4vw,48px)}
+h1 small{font-size:.68em;letter-spacing:-.04em;color:var(--accent)}
+.hero{padding:29px 0 26px}.hero p{font-size:15px;max-width:690px}.hero-art{width:23%;margin-right:5%}
+.skip{position:absolute;top:-140px;left:10px;padding:14px;background:white;color:var(--accent);z-index:3}.skip:focus{top:8px}
+:focus-visible{outline:3px solid #ac4f06;outline-offset:3px}
+.navlinks,.tools,.filters,.flow,.buttonrow{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.navlinks{gap:22px}.brand{font-size:17px}
+.navlinks a,.quiet{font-size:14px;font-weight:670;color:var(--muted);display:inline-flex;align-items:center;min-height:44px}
+.navlinks a:hover,.quiet:hover{text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+.tinylabel{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.safety{background:#e9effb;color:#293f69;border:1px solid #d6e1f6;padding:12px 18px;border-radius:12px;font-size:14px;display:flex;gap:10px;align-items:start}
+.safety .icon{margin-top:2px}
+.tools{justify-content:space-between;gap:6px;padding:7px 2px}
+.tools .quiet{font-size:13px;gap:6px}.tools span{font-size:13px}.tools .flex{flex-wrap:wrap}
+.tools .tag{color:var(--ok);background:#e2f3ed}.tools .tag.warn{color:#924006;background:#fff0db}
+#storageHelp{margin-bottom:12px;padding:12px;background:#fff0db;color:#793703;border-radius:8px;font-size:14px}
+#storageHelp button{color:inherit;text-decoration:underline;margin-left:10px}
+#workspace{overflow:clip}
+.board{display:grid;grid-template-columns:minmax(260px,30%) minmax(0,1fr)}
+.queue{border-right:1px solid var(--line);background:#fbfcff;padding:22px 16px;min-width:0}
+.queue h2{font-size:18px}.queue .between{margin:0 4px}.queue .between a{font-size:13px;color:var(--accent);font-weight:700}
+.filters{gap:4px;margin:14px 0 10px}
+.filters button{flex:1;min-height:40px;padding:6px 2px;font-size:13px;border-radius:8px;color:var(--muted);font-weight:650}
+.filters [aria-pressed=true]{color:white;background:var(--ink)}
+#queueList{display:grid;gap:6px;max-height:565px;overflow-y:auto;scroll-padding:7px;padding:5px 6px 5px 5px;scrollbar-width:thin}
+.ticket{display:block;text-align:left;padding:12px;border-radius:10px;border:1px solid transparent;width:100%;background:white;box-shadow:0 1px 4px #17305808}
+.ticket .between{margin:0}.ticket strong{display:block;font-size:15px;letter-spacing:-.03em;margin:4px 0 1px}
+.ticket .mono{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.ticket:hover{border-color:#a7b6d0}.ticket[aria-current]{background:#edf3ff;border-color:#779cef;box-shadow:inset 3px 0 var(--accent)}
+.ticket .detail{display:block;font-size:12px;color:var(--muted)}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:#e9edf5;color:#455675;display:inline-block}
+.badge.active{color:#194bb5;background:#e0eaff}
+.badge.alert{background:#fff0d7;color:#904009}
+.badge.complete{background:#daf5e9;color:#04644f}
+#empty{padding:26px 0;text-align:center;color:var(--muted);font-size:14px}#empty button{margin:10px auto 0}
+#caseArea{padding:26px 30px;min-width:0}
+#caseArea>.between{flex-wrap:wrap}
+#caseTitle{font-size:24px;letter-spacing:-.04em;margin:7px 0}
+#caseMeta{color:var(--muted);font-size:14px}
+.flow{gap:0;margin:20px 0;list-style:none;padding:0;border-bottom:1px solid var(--line)}
+.flow li{flex:1;padding:10px 4px 13px;text-align:center;border-bottom:3px solid transparent;font-size:14px;font-weight:700;color:var(--muted)}
+.flow b{font:700 13px ui-monospace,monospace;margin-right:6px}
+.flow [aria-current]{color:var(--accent);border-color:var(--accent)}
+.pane h3{font-size:18px;letter-spacing:-.03em}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.fields .label{margin:0 0 6px}.fields>div{min-width:0}
+select,input:not([type=checkbox]){font-size:15px;border-color:#acbad0}
+select:focus-visible,input:focus-visible{outline-color:#214fc8}
+#amount[aria-invalid=true]{border-color:#b84211;background:#fff6ed}
+.buttonrow{justify-content:space-between;border-top:1px solid var(--line);padding-top:17px;margin-top:18px;gap:10px}
+.buttonrow .primary{margin-left:auto}.btn:disabled{opacity:1;color:#596b81;background:#e4e9f1;border-color:#e4e9f1;box-shadow:none}
+#draftStatus{font-size:13px;line-height:1.65}
+.notice{padding:13px 16px;border-radius:10px;background:#e2f5ed;color:#075d4c;font-weight:700;font-size:14px;margin:14px 0}
+.notice.warn{background:#fff2df;color:#884109}
+#ruleList,#auditList{list-style:none;padding:0}
+.rule{display:grid;grid-template-columns:46px 1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.rule .mono{font-size:12px;color:var(--muted);letter-spacing:.04em;margin-top:3px}
+.rule b{font-size:14px}.rule p{font-size:13px;color:var(--muted);margin-top:4px}
+.rule p.warn{color:#904009}
+#decisionField{border:0;padding:0;margin:14px 0;min-width:0}legend{font-size:14px;font-weight:700}
+#choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}
+#choices .btn{padding:10px 3px}
+#choices [aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#choices [aria-pressed=true]:before{content:'✓'}
+.read{display:flex;gap:12px;align-items:start;border-radius:9px;border:1px solid var(--line);padding:11px 12px;margin:7px 0;font-size:14px}
+.read input{margin-top:2px}.read:has(:checked){background:#edf8f5;border-color:#80c1ae}
+.read small{display:block;font-size:13px;color:var(--muted)}
+#answer{margin-top:12px}.quiet{gap:5px;color:var(--accent)}
+#toast{margin-top:12px;font-size:14px;font-weight:650;color:var(--ok)}#toast:empty,#error:empty{margin:0}
+#error{margin:10px 0 0;color:#983d0a;font-weight:650}
+.audit{margin:24px auto;padding:22px 28px}
+.audit .between{flex-wrap:wrap}.audit select{width:auto;max-width:100%;font-size:14px}
+#noEvents{padding:24px 0 8px;color:var(--muted)}
+#auditList li{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+summary{cursor:pointer;font-weight:650;padding:6px 0}summary span{font-size:13px;color:var(--muted);font-weight:500}
+#auditList .snapshot{margin:8px 0 6px 14px;border-left:2px solid #baceee;padding:4px 16px;color:#405573;font-size:14px}
+.snapshot p+p{margin-top:5px}
+#about{font-size:14px;color:var(--muted);display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:26px 0}
+#about details{background:#edf1f8;border-radius:12px;padding:12px 18px}
+#about summary{color:var(--ink)}#about p{margin:6px 0}
+dialog{border:1px solid var(--line);border-radius:16px;padding:26px;max-width:min(450px,92vw);color:var(--ink)}
+dialog::backdrop{background:#16233880}dialog p{margin-top:12px}
+@media(max-width:920px){#caseArea{padding:20px}.board{grid-template-columns:250px minmax(0,1fr)}.queue{padding:18px 12px}.filters button{font-size:12px}.hero-art{width:22%;margin-right:0}.navlinks{gap:15px}}
+@media(max-width:760px){
+.board,#about{grid-template-columns:1fr}.queue{border-right:none;border-bottom:1px solid var(--line)}
+.hero-art{display:none}.hero{padding:22px 0}.hero p{font-size:14px}h1{font-size:34px}
+#queueList{max-height:233px;overflow-y:auto;overscroll-behavior:contain;scroll-padding:6px;padding:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ticket{padding:10px}.ticket strong{font-size:14px}.ticket .between{gap:3px;flex-wrap:wrap}
+#caseTitle{font-size:21px}#choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.navlinks{gap:12px}.navlinks a{font-size:13px}.tools{gap:2px}.tools .flex{gap:5px}
+.fields{gap:10px}.flow li{font-size:13px}.flow b{display:block;margin:0 0 4px}
+.audit{padding:18px}.safety{font-size:13px;padding:11px 13px}
+.fields input:not([type=checkbox]),select{font-size:16px}#caseArea{padding:20px 16px}
+.rule{grid-template-columns:36px 1fr auto;gap:5px}.badge{padding:3px 7px}
+.top nav{flex-wrap:wrap;padding:6px 0}.brand{font-size:15px}.brand svg{width:25px}
+}
+@media(max-width:480px){.fields{grid-template-columns:1fr}.navlinks{gap:10px}.navlinks a{font-size:12px}.rule{grid-template-columns:1fr auto}.rule .mono{grid-column:1/-1}.audit .between{gap:6px}.ticket .detail{font-size:11px}.ticket .mono{font-size:11px}.top nav{gap:4px}.ticket .badge{font-size:11px}}
+@media(max-width:370px){#queueList{grid-template-columns:1fr}.navlinks{gap:7px}.navlinks a{font-size:12px}.brand{gap:4px}.audit{padding:14px}.btn{font-size:13px}}
+
+[data-i]{font-style:normal;font-weight:700}
+.mark{display:inline-block;width:24px;height:24px;border:6px double #214fc8;border-radius:7px;transform:rotate(-9deg)}
+.demo-flow{display:flex;align-items:center;gap:10px;color:#536886;margin-right:14px}
+.demo-flow span{border-radius:12px;background:#e7edfc;padding:13px;color:#214fc8;font-weight:700}
+.demo-flow span:last-child{background:#173261;color:#fff}
+@media(max-width:880px){.demo-flow{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#workspace">업무 목록으로 건너뛰기</a>
+<header class="top"><nav class="wrap between" aria-label="주요 이동">
+<div class="brand"><span class="mark" aria-hidden="true"></span>결정선 <small>Decision Line</small></div>
+<div class="navlinks"><a href="#workspace">업무 목록</a><a href="#history">결정 이력</a><a href="#about">제안 배경</a></div>
+</nav></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">구매대행 예외 검토 · 익명 코드 시연</div>
+<h1>결정선 <small>| Decision Line</small></h1>
+<p>확인 기록이 빠진 주문을 찾아 담당자 검토 목록에 표시합니다.<br>가상 주문을 골라 근거를 읽고, 보류하거나 다음 행동을 기록해 보세요.</p></div>
+<div class="demo-flow" aria-hidden="true"><span>입력</span><b>→</b><span>검토</span><b>→</b><span>기록</span></div></section>
+<div class="safety"><i data-i="info"></i><div><b>가상 자료 전용 · 실제 고객 정보 입력 금지</b><br>확인한 입력값과 이력은 이 기기의 브라우저에 남을 수 있습니다. 실제 이름·통관번호·주문 정보는 쓰지 마세요. 규칙은 검토가 필요한 항목만 표시합니다. 법규 판정, AI 호출, 승인이나 주문 실행은 없습니다.</div></div>
+<noscript>이 데모에는 자바스크립트가 필요합니다. 스크립트를 사용할 수 있는 브라우저에서 파일을 열어 주세요.</noscript>
+<div class="tools"><div class="flex"><span class="tag" id="saveMode" role="status">저장 상태 확인 중</span><a class="quiet" href="#history">이력 <span id="total">0건</span></a></div>
+<div class="flex"><button class="quiet" id="reload"><i data-i="reset"></i>저장본 복원</button><button class="quiet" id="reset">전체 초기화</button></div></div>
+<p id="storageHelp" role="alert" hidden></p>
+<div class="shell" id="workspace" tabindex="-1">
+<div class="board">
+<aside class="queue" aria-labelledby="queueTitle">
+<div class="between"><h2 id="queueTitle">업무 목록</h2><span id="count" class="tinylabel" role="status"></span></div>
+<div class="filters" role="group" aria-label="업무 목록 필터">
+<button data-filter="all" aria-pressed="true">전체</button><button data-filter="todo" aria-pressed="false">대기</button><button data-filter="open" aria-pressed="false">보류 등</button><button data-filter="done" aria-pressed="false">완료</button>
+</div>
+<div id="queueList"></div><div id="empty" hidden><p>이 상태의 사례가 없습니다.</p><button id="showAll" class="btn">전체 목록 보기</button></div>
+<p class="caption" style="margin:12px 4px">목록 안에서 스크롤할 수 있습니다. 대기는 접수·검토 중인 사례입니다. 보류 등에는 추가 확인과 진행 검토도 포함됩니다.</p>
+</aside>
+<section id="caseArea" aria-labelledby="caseTitle">
+<div class="between"><span id="caseId" class="mono"></span><span id="caseStatus" class="badge"></span></div>
+<h2 id="caseTitle" tabindex="-1"></h2><p id="caseMeta"></p>
+<ol class="flow" aria-label="처리 단계"><li><b>01</b>사례 입력</li><li><b>02</b>규칙 확인</li><li><b>03</b>사람 검토</li><li><b>04</b>결정 기록</li></ol>
+<div id="input" class="pane">
+<h3 tabindex="-1">가상 주문서의 상태를 선택하세요</h3>
+<p class="sub">미확인은 확인 기록이 없다는 뜻입니다. 실제 오류나 위반을 의미하지 않습니다.</p>
+<div class="fields">
+<div><label class="label" for="preset">예시 불러오기</label><select id="preset"></select></div>
+<div><label class="label" for="amount">가상 금액 (원)</label><input type="text" inputmode="numeric" autocomplete="off" id="amount" aria-describedby="amountHelp error"><p class="caption" id="amountHelp">1~999,999,999 · 숫자만 입력</p></div>
+<div hidden id="endFields"></div></div>
+<p id="draftStatus" role="status"></p>
+<div class="buttonrow"><button class="quiet" id="discard">입력 되돌리기</button><button id="check" class="btn primary">규칙으로 확인<i data-i="arrow"></i></button></div>
+</div>
+<div id="result" class="pane" hidden>
+<h3 tabindex="-1">규칙이 찾은 검토 항목</h3>
+<p id="finding" class="notice"></p>
+<p id="handoff" class="sub"></p>
+<ul id="ruleList"></ul>
+<p class="status">미확인 상태와 가상 예산 초과만 표시합니다. 합산과세 여부, 통관 가능성, 명의 일치 여부를 판단하지 않습니다.</p>
+<div class="buttonrow"><button class="quiet" id="edit">입력 수정</button><button class="btn primary" id="review">담당자로 검토하기<i data-i="arrow"></i></button></div>
+</div>
+<div id="reviewPanel" class="pane" hidden>
+<h3 tabindex="-1">근거를 읽고 다음 행동을 정하세요</h3>
+<p class="sub">체크는 읽었다는 표시입니다. 미확인 상태를 해소하거나 실제 업무를 승인하지 않습니다.</p>
+<div id="reads"></div><p class="status" id="readStatus" role="status"></p>
+<fieldset id="decisionField" disabled><legend>담당자 결정</legend><div id="choices"></div>
+<p class="caption" id="choiceHelp"></p>
+<label class="label" for="reason">판단 사유 · 가상 메모 선택</label><select id="reason" disabled><option value="">결정을 먼저 선택하세요</option></select></fieldset>
+<p id="answer" class="caption" role="status"></p>
+<div class="buttonrow"><button class="quiet" id="toRules">규칙 결과로</button><button id="record" class="btn primary" disabled>결정 기록하기<i data-i="check"></i></button></div>
+</div>
+<div id="saved" class="pane" hidden>
+<h3 tabindex="-1">담당자 결정 기록</h3>
+<p class="notice" id="decision"></p><p id="rationale"></p><p class="status" id="nextHint"></p>
+<div class="buttonrow"><button class="quiet" id="reopen">다시 검토</button><button class="quiet" id="change">입력 변경</button><button id="nextCase" class="btn primary">다음 대기 건<i data-i="arrow"></i></button></div>
+</div>
+<p id="error" tabindex="-1" role="alert"></p><p id="toast" role="status"></p>
+</section></div></div>
+<section class="shell audit" id="history" tabindex="-1">
+<div class="between"><h2>결정 이력 <span class="tag" id="eventCount"></span></h2><div class="flex"><label for="auditFilter" class="caption">표시</label><select id="auditFilter"><option value="all">전체 사례</option><option value="selected">선택한 사례</option></select></div></div>
+<p class="sub">최근 순 · 기록을 펼치면 해당 시점의 입력, 검토 근거와 사유를 볼 수 있습니다. 시간은 기기 기준입니다.</p>
+<p id="noEvents">아직 기록이 없습니다. 규칙으로 확인하면 첫 기록이 생깁니다.</p><ol id="auditList"></ol>
+<button id="more" hidden class="quiet">이전 기록 더 보기 ↓</button>
+</section>
+<section id="about" aria-label="프로젝트 설명">
+<details open><summary>제안 배경과 역할</summary><p>업무 단위로 AI를 활용하더라도 금전과 계약의 최종 결정은 사람이 맡자는 제3자의 의견에서 출발한 시안입니다. 여기서는 가상 주문을 분류하고 검토 담당자가 다음 행동을 선택합니다.</p><p>이 시안은 미리 정한 규칙만 사용합니다. 모든 사례와 금액은 가상이며 운영 실적이나 효과 검증 자료가 아닙니다.</p></details>
+<details open><summary>기기에 남는 정보와 한계</summary><p>규칙 확인을 마친 입력값, 선택 사례, 결정·사유와 시간이 이 브라우저에 저장될 수 있습니다. 규칙 확인 전의 입력과 기록 전의 체크는 복원되지 않습니다. 화면에 표시되는 담당자 역할은 예시이며 누구에게도 전송되지 않습니다.</p><p>파일 경로나 브라우저가 달라지면 저장본이 보이지 않을 수 있습니다. 저장 제한 시에는 현재 화면에서만 진행합니다. 공용 기기에서는 사용 후 전체 초기화하세요.</p></details>
+</section>
+</main>
+<footer class="wrap between"><span>결정선 | Decision Line · 가상 업무 시연</span><a class="back flex" href="#workspace">업무 목록으로 돌아가기 ↑</a></footer>
+<dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText"><h2 id="askTitle"></h2><p id="askText"></p><div class="buttonrow"><button id="cancel" class="btn" autofocus>취소</button><button id="confirm" class="btn primary">계속</button></div></dialog>
+<script id="rules">
+// 결정선 | Decision Line — 화면과 저장소에 의존하지 않는 규칙 및 상태 전이
+const DecisionLine = (() => {
+  'use strict';
+  const version = 1;
+  const limit = 500;
+  const key = 'decision-line.anonymous-sample.v1';
+  const money = n => n.toLocaleString('ko-KR') + '원';
+  // 코드, 표시 이름, 미확인 시 담당자에게 넘길 질문
+  const checks = {
+    customs: ['C01','통관정보','주문서에 통관정보를 확인한 기록이 있나요?'],
+    holder: ['C02','명의 대조','수취인과 통관정보 명의를 대조한 기록이 있나요? 미확인은 불일치를 뜻하지 않습니다.'],
+    item: ['C03','품목 대조','요청한 품목과 수량을 상품 설명과 대조했나요?'],
+    combined: ['C04','합산과세 관련 검토','다른 주문과 함께 살펴볼 사항을 담당자가 확인했나요? 과세 여부를 계산하지 않습니다.'],
+    quote: ['P01','견적서','견적을 확인한 기록이 있나요?'],
+    delivery: ['P02','배송비 포함 여부','견적에 배송비가 포함되는지 확인했나요?'],
+    proof: ['E01','영수증','증빙 확인 기록이 있나요?'],
+    scope: ['E02','정산 범위','운송 구간과 정산 범위를 대조했나요?'],
+    contract: ['L01','계약서 초안','초안을 검토한 기록이 있나요?'],
+    terms: ['L02','해지 조건','해지 통보 기한과 약정 조건을 확인했나요?']
+  };
+  const proxy = ['customs','holder','item','combined'];
+  const samples = [
+    ['JP-104','캔버스 토트백','일본 구매대행 · 토트백 1점',42000,50000,proxy,['holder']],
+    ['JP-105','빈티지 필름 카메라','일본 구매대행 · 카메라 본체와 렌즈',128000,120000,proxy,['customs','item']],
+    ['JP-106','도자기 머그컵','일본 구매대행 · 같은 날 접수된 두 주문의 검토 기록',36000,40000,proxy,['combined']],
+    ['JP-107','손목시계','일본 구매대행 · 시계 1점',68000,75000,proxy,[]],
+    ['JP-108','문구 세트','일본 구매대행 · 노트와 펜 세트',18000,20000,proxy,proxy],
+    ['P-01','포장재 구매 요청','일반 구매 · 배송 상자 200개',320000,350000,['quote','delivery'],['quote']],
+    ['E-02','행사 운송비 정산','비용 정산 · 행사 물품 운송',152000,180000,['proof','scope'],['scope']],
+    ['L-03','창고 계약 갱신','계약 갱신 · 연간 이용료',3480000,3600000,['contract','terms'],['terms']]
+  ].map(([id,name,detail,amount,budget,fields,missing])=>({
+    id,name,detail,budget,fields,initial:{amount,flags:fields.map(k=>missing.includes(k)?'unknown':'checked')}
+  }));
+  const outcomes = {hold:'보류',ask:'추가 확인',discuss:'진행 검토',done:'검토 완료'};
+  const reasons = {
+    hold:['보완 자료 대기','비용 재검토 필요','담당자 판단 대기'],
+    ask:['확인 기록 보완 요청','금액 재확인 요청','조건 재확인 요청'],
+    discuss:['담당자 협의 필요','추가 근거 검토 예정'],
+    done:['모든 가상 항목 검토 완료']
+  };
+  const ensure=(ok,msg='기록 형식이 맞지 않습니다.')=>{if(!ok)throw new Error(msg)};
+  function shape(obj,keys){
+    ensure(obj && typeof obj==='object' && !Array.isArray(obj) &&
+      Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k)));
+  }
+  function sample(id){
+    const value=samples.find(x=>x.id===id);
+    ensure(value,'등록된 가상 사례를 선택하세요.');
+    return value;
+  }
+  function readAmount(raw){
+    ensure(typeof raw==='string' && /^[1-9][0-9]{0,8}$/.test(raw),
+      '금액은 1~999,999,999원 사이의 정수로 입력하세요. 쉼표, 공백, 앞자리 0은 제외하세요.');
+    return Number(raw);
+  }
+  function evaluate(id,input){
+    const s=sample(id);
+    shape(input,['amount','flags']);
+    ensure(Number.isInteger(input.amount) && input.amount>0 && input.amount<=999999999,'금액 범위를 확인하세요.');
+    ensure(Array.isArray(input.flags) && input.flags.length===s.fields.length &&
+      s.fields.every((k,i)=>['checked','unknown'].includes(input.flags[i])),'모든 항목의 확인 상태를 선택하세요.');
+    const delta=input.amount-s.budget;
+    const rows=[{
+      code:'B01',label:'가상 예산',pending:delta>0,
+      evidence:money(input.amount)+' / '+money(s.budget)+' · '+(delta===0?'예산과 동일':money(Math.abs(delta))+(delta>0?' 초과':' 여유')),
+      hint:'예산을 초과한 이유와 금액 조정 가능성을 확인하세요.'
+    }];
+    s.fields.forEach((k,i)=>{
+      const [code,label,hint]=checks[k],pending=input.flags[i]==='unknown';
+      rows.push({code,label,pending,hint,evidence:pending?'확인 기록 없음':'확인 기록 있음'});
+    });
+    const pending=rows.filter(r=>r.pending);
+    // 체험용 역할 분담입니다. 어떤 경우에도 실제 요청이나 외부 배정은 일어나지 않습니다.
+    const teams={B01:'비용 담당',C01:'통관자료 담당',C02:'주문 담당',C03:'상품 담당',
+      C04:'통관자료 담당',P01:'구매 담당',P02:'구매 담당',E01:'정산 담당',
+      E02:'정산 담당',L01:'계약 담당',L02:'계약 담당'};
+    const reviewers=[...new Set(pending.map(r=>teams[r.code]))];
+    if(!reviewers.length)reviewers.push('최종 검토 담당');
+    return {rows,pending,reviewers};
+  }
+  const fresh=()=>({version,selected:samples[0].id,events:[]});
+  function same(a,b){return a.amount===b.amount && a.flags.length===b.flags.length && a.flags.every((v,i)=>v===b.flags[i])}
+  // 모든 이력을 순서대로 재생하여 상태를 계산합니다. 저장된 판정 문자열은 신뢰하지 않습니다.
+  function replay(state){
+    shape(state,['version','selected','events']);
+    sample(state.selected);
+    ensure(state.version===version && Array.isArray(state.events) && state.events.length<=limit);
+    const byId=Object.fromEntries(samples.map(s=>[s.id,{id:s.id,rev:0,input:s.initial,status:'new',last:null}]));
+    const timeline=[];
+    state.events.forEach((event,i)=>{
+      const base=['id','type','rev','at'];
+      shape(event,base.concat(event.type==='check'?['input']:event.type==='decide'?['read','choice','reason']:[]));
+      sample(event.id);
+      const row=byId[event.id];
+      ensure(Number.isSafeInteger(event.at) && event.at>=0 && event.at<=8640000000000000);
+      ensure(event.rev===row.rev,'이전 버전입니다. 현재 자료를 다시 검토하세요.');
+      if(event.type==='check'){
+        evaluate(row.id,event.input);
+        ensure(!row.rev || !same(row.input,event.input),'입력값이 같습니다. 기존 결과에서 검토를 이어가세요.');
+        row.rev++;
+        row.input=event.input;
+        row.status=row.rev===1?'review':'recheck';
+      }else if(event.type==='reopen'){
+        ensure(Object.hasOwn(outcomes,row.status),'기록된 결정만 다시 열 수 있습니다.');
+        row.rev++;row.status='recheck';
+      }else{
+        ensure(event.type==='decide' && ['review','recheck'].includes(row.status),'먼저 규칙 확인을 진행하세요.');
+        const result=evaluate(row.id,row.input);
+        ensure(Array.isArray(event.read) && event.read.length===result.rows.length &&
+          result.rows.every(r=>event.read.includes(r.code)),'모든 근거를 직접 읽고 표시하세요.');
+        ensure(Object.hasOwn(outcomes,event.choice) && typeof event.choice==='string' &&
+          reasons[event.choice].includes(event.reason),'결정과 사유를 선택하세요.');
+        ensure(event.choice!=='done'||!result.pending.length,'예외가 남아 있어 검토를 완료할 수 없습니다.');
+        row.status=event.choice;
+      }
+      row.last={...event,seq:i+1,revision:row.rev,input:row.input};
+      timeline.push(row.last);
+    });
+    return {byId,timeline};
+  }
+  function append(state,action,at=Date.now()){
+    ensure(state.events.length<limit,'기록 한도 500건에 도달했습니다. 초기화하면 처음부터 다시 사용할 수 있습니다.');
+    const event=JSON.parse(JSON.stringify({...action,at}));
+    const next={...state,selected:event.id,events:state.events.concat(event)};
+    replay(next);
+    return next;
+  }
+  function decode(raw){
+    if(raw===null)return fresh();
+    ensure(typeof raw==='string' && raw.length<=600000);
+    const value=JSON.parse(raw);replay(value);return value;
+  }
+  // 저장이 제한되면 메모리에서 계속 진행합니다. 손상된 값과 다른 탭의 변경은 덮어쓰지 않습니다.
+  function storage(getStore){
+    let store,baseline,mode='local',state;
+    try{store=getStore();baseline=store.getItem(key)}
+    catch{mode='memory';baseline=null}
+    try{state=decode(baseline)}catch{state=fresh();mode='invalid'}
+    return {
+      get state(){return state},get mode(){return mode},
+      save(next){
+        replay(next);
+        if(mode==='local'){
+          try{
+            if(store.getItem(key)!==baseline)mode='conflict';
+            else{
+              const raw=JSON.stringify(next);
+              store.setItem(key,raw);baseline=raw;
+            }
+          }catch{mode='memory'}
+        }
+        state=next;
+      },
+      reset(){
+        try{
+          const target=getStore();
+          if(target.getItem(key)!==baseline){mode='conflict';return false}
+          target.removeItem(key);
+          store=target;baseline=null;mode='local';state=fresh();return true;
+        }catch{state=fresh();mode='memory';return false}
+      }
+    };
+  }
+  return {version,limit,key,samples,checks,outcomes,reasons,money,sample,readAmount,evaluate,fresh,same,replay,append,decode,storage};
+})();
+if(typeof module!=='undefined' && module.exports)module.exports=DecisionLine;
+</script>
+<script>
+'use strict';
+const D=DecisionLine;
+const $=id=>document.getElementById(id);
+function node(tag,text,cls=''){
+ const el=document.createElement(tag);el.className=cls;el.textContent=text;return el;
+}
+const icons={arrow:'→',check:'✓',reset:'↻',info:'ⓘ'};
+document.querySelectorAll('[data-i]').forEach(el=>{
+ el.setAttribute('aria-hidden','true');
+ el.textContent=icons[el.dataset.i]||'';
+});
+const names={new:'접수',review:'검토 대기',recheck:'재검토',...D.outcomes};
+const panes=['input','result','reviewPanel','saved'];
+const filters=[...document.querySelectorAll('[data-filter]')];
+const isTodo=r=>['new','review','recheck'].includes(r.status);
+const tone=s=>s==='done'?'complete':s==='new'?'':Object.hasOwn(D.outcomes,s)?'alert':'active';
+const date=at=>new Date(at).toLocaleString('ko-KR',{hour12:false});
+const describe=e=>e.type==='check'?'규칙 확인':e.type==='reopen'?'다시 검토':D.outcomes[e.choice];
+const openStore=()=>D.storage(()=>window.localStorage);
+let store=openStore(),state,model,row,sample,filter='all',stage,choice='',dirty=false,shown=10;
+function setModel(){
+ state=store.state;model=D.replay(state);row=model.byId[state.selected];sample=D.sample(row.id);
+}
+function notice(){
+ const mode=store.mode;
+ $('saveMode').textContent=mode==='local'?(state.events.length?'로컬 저장본 사용 중':'브라우저에 저장 예정'):'현재 화면에서만 진행';
+ $('saveMode').className='tag'+(mode==='local'?'':' warn');
+ $('storageHelp').hidden=mode==='local';
+ $('storageHelp').textContent={
+  memory:'브라우저 저장을 사용할 수 없습니다. 새로고침하면 현재 변경이 사라집니다. 이전 저장본은 기기에 남아 있을 수 있습니다.',
+  invalid:'저장본의 형식이나 이력이 맞지 않아 가상 원본을 열었습니다. 기존 저장본은 보존됩니다. 전체 초기화 후 저장을 다시 시도할 수 있습니다.',
+  conflict:'다른 화면에서 저장본이 바뀌었습니다. 현재 변경은 저장되지 않습니다. 저장본 복원으로 최신 기록을 확인하세요.',
+  local:''
+ }[mode];
+ $('total').textContent=state.events.length+'건';
+}
+function clearError(){
+ $('error').textContent='';$('toast').textContent='';$('amount').removeAttribute('aria-invalid');
+}
+function fail(message,focus=$('error')){
+ $('error').textContent=message;focus.focus();
+}
+function confirmAction(title,text,action){
+ $('askTitle').textContent=title;$('askText').textContent=text;
+ $('confirm').textContent=title;
+ $('confirm').onclick=()=>{$('ask').close();action()};
+ $('ask').showModal();
+}
+$('cancel').onclick=()=>$('ask').close();
+function queue(){
+ const visible=D.samples.filter(s=>{
+  const r=model.byId[s.id];
+  return filter==='all'||(filter==='todo'&&isTodo(r))||(filter==='open'&&!isTodo(r)&&r.status!=='done')||(filter==='done'&&r.status==='done');
+ });
+ filters.forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.filter)));
+ $('count').textContent=visible.length+' / '+D.samples.length+'건';
+ $('empty').hidden=visible.length>0;
+ $('queueList').replaceChildren();
+ visible.forEach(s=>{
+  const r=model.byId[s.id],btn=node('button','','ticket');
+  if(r.id===row.id)btn.setAttribute('aria-current','true');
+  const header=node('span','','between');
+  header.append(node('span',s.id,'mono'),node('span',names[r.status],'badge '+tone(r.status)));
+  const {pending,reviewers}=D.evaluate(s.id,r.input);
+  const detail=r.rev?(pending.length?'확인 필요 '+pending.length+'건':'표시된 예외 없음'):'규칙 확인 전';
+  btn.append(header,node('strong',s.name),node('span',D.money(r.input.amount)+' · '+detail,'detail'));
+  if(r.rev&&r.status!=='done')btn.append(node('span',reviewers.join(' · '),'detail'));
+  btn.onclick=()=>select(s.id);$('queueList').append(btn);
+  if(r.id===row.id){
+   const area=$('queueList'),pos=btn.getBoundingClientRect().top-area.getBoundingClientRect().top;
+   if(pos+btn.offsetHeight>area.clientHeight)area.scrollTop+=pos+btn.offsetHeight-area.clientHeight+5;
+  }
+ });
+}
+filters.forEach(b=>b.onclick=()=>{filter=b.dataset.filter;queue()});
+$('showAll').onclick=()=>{filter='all';queue();filters[0].focus()};
+function show(index,move=true){
+ stage=index;clearError();
+ panes.forEach((id,i)=>{$(id).hidden=index!==i;$(id).classList.toggle('enter',index===i)});
+ document.querySelectorAll('.flow li').forEach((el,i)=>{
+  if(i===index)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+ });
+ if(move){
+  const heading=$(panes[index]).querySelector('h3');
+  heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest'});
+ }
+}
+function render(move=true){
+ setModel();notice();queue();historyList();
+ dirty=false;choice='';$('reads').replaceChildren();
+ $('caseId').textContent=row.id+'  /  '+(row.rev?'버전 '+row.rev:'신규');
+ $('caseTitle').textContent=sample.name;
+ $('caseStatus').textContent=names[row.status];$('caseStatus').className='badge '+tone(row.status);
+ $('caseMeta').textContent=sample.detail+' · 가상 예산 '+D.money(sample.budget);
+ if(!row.rev)edit();
+ else if(isTodo(row))result();
+ else saved();
+ if(move){
+  $('caseTitle').focus({preventScroll:true});
+  $('caseArea').scrollIntoView({block:'start'});
+ }
+}
+function uncommitted(){
+ return (stage===0&&dirty)||(stage===2&&!!$('reads').querySelector('input:checked'));
+}
+function select(id){
+ const go=()=>{
+  store.save({...state,selected:id});shown=10;render();
+  if(row.rev&&stage===1)$('toast').textContent='기록된 입력을 불러왔습니다. 근거를 다시 읽고 결정하세요.';
+ };
+ if(uncommitted())confirmAction('사례 전환','아직 기록하지 않은 입력과 검토 표시가 사라집니다. 사례를 다시 열까요?',go);
+ else go();
+}
+function commit(action){
+ try{
+  const next=D.append(state,{id:row.id,rev:row.rev,...action});
+  store.save(next);
+ }catch(e){fail(e.message);return}
+ filter='all';shown=10;render();
+ $('toast').textContent=action.type==='decide'?'사람의 결정을 이력에 추가했습니다.':row.rev>1?'새 버전입니다. 이전 결정과 별도로 다시 검토하세요.':'규칙 확인을 마쳤습니다. 담당자 검토를 기다립니다.';
+}
+function field(k){return $('flag-'+k)}
+function flags(){return sample.fields.map(k=>field(k).value)}
+function draft(){
+ return {amount:D.readAmount($('amount').value),flags:flags()};
+}
+function changed(manual=true){
+ clearError();
+ if(manual)$('preset').value='custom';
+ let valid=true;
+ try{dirty=!D.same(row.input,draft())}catch{valid=false;dirty=true}
+ $('draftStatus').textContent=dirty?(valid?'입력 변경됨 · 규칙으로 다시 확인하면 새 검토가 시작됩니다.':'금액을 확인하세요. 이전 기록은 그대로 유지됩니다.'):
+  row.rev?'현재 기록과 동일합니다. 새로 확인하려면 입력을 변경하세요.':'예시를 그대로 확인하거나 상태를 바꿔 보세요.';
+ $('draftStatus').className=dirty?'warn':'caption';
+ $('check').disabled=!!row.rev&&!dirty;
+}
+function populate(input){
+ $('amount').value=String(input.amount);
+ sample.fields.forEach((k,i)=>{field(k).value=input.flags[i]});
+ changed(false);
+}
+function edit(){
+ show(0,false);
+ document.querySelectorAll('[data-flag]').forEach(el=>el.remove());
+ $('preset').replaceChildren(new Option('현재 사례 입력','current'),new Option('모두 확인됨','ready'),new Option('모두 미확인','all'));
+ sample.fields.forEach(k=>{
+  const label=D.checks[k][1];
+  $('preset').add(new Option(label+'만 미확인',k));
+  const cell=node('div',''),l=node('label',label,'label'),select=node('select','');
+  cell.dataset.flag=k;l.htmlFor=select.id='flag-'+k;
+  select.add(new Option('미확인','unknown'));select.add(new Option('확인됨','checked'));
+  select.onchange=()=>changed();cell.append(l,select);$('endFields').before(cell);
+ });
+ const custom=new Option('직접 수정','custom');custom.disabled=true;$('preset').add(custom);
+ $('preset').value='current';
+ $('discard').textContent=row.rev?'기록으로 돌아가기':'입력 되돌리기';
+ populate(row.input);
+}
+$('preset').onchange=()=>{
+ const value=$('preset').value;
+ if(value==='current'){populate(row.input);return}
+ sample.fields.forEach(k=>{field(k).value=value==='all'||value===k?'unknown':'checked'});
+ changed(false);
+};
+$('amount').oninput=()=>changed();
+$('check').onclick=()=>{
+ if(stage!==0)return;
+ try{
+  const input=draft();D.evaluate(row.id,input);
+  commit({type:'check',input});
+ }catch(e){$('amount').setAttribute('aria-invalid','true');fail(e.message,$('amount'))}
+};
+$('discard').onclick=()=>render();
+$('edit').onclick=$('change').onclick=()=>{edit();show(0)};
+function assessment(){return D.evaluate(row.id,row.input)}
+function result(){
+ show(1,false);
+ const {rows,pending,reviewers}=assessment();
+ $('finding').textContent=pending.length?'확인 필요 '+pending.length+'건 · '+pending.map(r=>r.label).join(', '):'표시된 예외 없음 · 담당자 검토 대기';
+ $('finding').className='notice'+(pending.length?' warn':'');
+ $('handoff').textContent='검토할 역할 예시 · '+reviewers.join(' / ')+' · 외부 전달 없음';
+ $('ruleList').replaceChildren();
+ for(const r of rows){
+  const el=node('li','','rule'),detail=node('div','');
+  detail.append(node('b',r.label),node('p',r.evidence));
+  if(r.pending)detail.append(node('p',r.hint,'warn'));
+  el.append(node('span',r.code,'mono'),detail,node('span',r.pending?'검토 필요':'기록 확인','badge '+(r.pending?'alert':'complete')));
+  $('ruleList').append(el);
+ }
+}
+$('toRules').onclick=()=>{result();show(1)};
+function setChoice(key){
+ choice=key;
+ $('choices').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(key===b.dataset.key)));
+ $('reason').replaceChildren(new Option(key?'사유를 선택하세요':'결정을 먼저 선택하세요',''));
+ if(key)D.reasons[key].forEach(str=>$('reason').add(new Option(str,str)));
+ $('reason').disabled=!key;answer();
+}
+function answer(){
+ const reason=$('reason').value;
+ $('record').disabled=!choice||!reason||$('decisionField').disabled;
+ $('answer').textContent=choice?D.outcomes[choice]+' · '+(reason||'기록할 사유를 선택하세요.'):'결정과 사유를 선택한 뒤 기록하세요.';
+}
+$('reason').onchange=answer;
+function readCodes(){return [...$('reads').querySelectorAll('input:checked')].map(el=>el.value)}
+function progress(){
+ const n=readCodes().length,total=assessment().rows.length;
+ $('readStatus').textContent=n+' / '+total+' 검토 · '+(n===total?'이제 다음 행동을 선택하세요.':'모든 항목을 읽어야 결정을 기록할 수 있습니다.');
+ $('decisionField').disabled=n!==total;
+ if(n!==total)setChoice('');
+}
+$('review').onclick=()=>{
+ const {rows,pending}=assessment();
+ $('reads').replaceChildren();$('choices').replaceChildren();
+ rows.forEach(r=>{
+  const label=node('label','','read'),input=document.createElement('input'),txt=node('span',r.label+' · '+r.evidence);
+  input.type='checkbox';input.value=r.code;input.onchange=progress;
+  if(r.pending)txt.append(node('small',r.hint));
+  label.append(input,txt);$('reads').append(label);
+ });
+ Object.entries(D.outcomes).forEach(([key,title])=>{
+  const b=node('button',title,'btn');b.dataset.key=key;b.disabled=key==='done'&&pending.length>0;
+  b.onclick=()=>setChoice(key);$('choices').append(b);
+ });
+ $('choiceHelp').textContent=pending.length?'미확인 또는 예산 초과가 남아 있어 검토 완료를 선택할 수 없습니다.':'검토 완료는 이 시안의 검토를 닫는 표시입니다. 실제 승인은 없습니다.';
+ setChoice('');progress();show(2);
+};
+$('record').onclick=()=>{
+ if(stage!==2||$('record').disabled)return;
+ commit({type:'decide',read:readCodes(),choice,reason:$('reason').value});
+};
+function saved(){
+ show(3,false);
+ const e=row.last;
+ $('decision').textContent=D.outcomes[e.choice]+' · '+e.reason;
+ $('decision').className='notice'+(e.choice==='done'?'':' warn');
+ $('rationale').textContent='#'+e.seq+' · 버전 '+row.rev+' · '+date(e.at)+' · '+D.money(row.input.amount);
+ const {pending,reviewers}=assessment();
+ $('nextHint').textContent=(pending.length?'남은 항목 · '+pending.map(r=>r.label).join(', ')+' · '+reviewers.join(' / ')+' 검토 예시. ':'')+'자료가 바뀌면 입력을 변경하세요. 같은 자료를 다시 검토할 수도 있습니다.';
+ $('nextCase').textContent=Object.values(model.byId).some(isTodo)?'다음 대기 건 →':'전체 대기 건 없음 · 이력 보기';
+}
+$('reopen').onclick=()=>commit({type:'reopen'});
+$('nextCase').onclick=()=>{
+ const rows=Object.values(model.byId),i=rows.indexOf(row);
+ const next=[...rows.slice(i+1),...rows.slice(0,i)].find(isTodo);
+ if(next){filter='all';select(next.id)}
+ else{$('auditFilter').value='all';historyList();$('history').focus()}
+};
+function historyList(){
+ const events=model.timeline.filter(e=>$('auditFilter').value==='all'||row.id===e.id).reverse();
+ $('eventCount').textContent=events.length+'건';$('noEvents').hidden=events.length>0;
+ $('auditList').replaceChildren();$('more').hidden=events.length<=shown;
+ for(const event of events.slice(0,shown)){
+  const li=node('li',''),details=node('details',''),summary=node('summary','#'+event.seq+'  '+event.id+' · '+describe(event)+'  ');
+  summary.append(node('span','버전 '+event.revision+' · '+date(event.at)));
+  const snapshot=node('div','','snapshot'),result=D.evaluate(event.id,event.input);
+  snapshot.append(node('p',D.sample(event.id).name+' · 확인 필요 '+result.pending.length+'건'));
+  result.rows.forEach(r=>snapshot.append(node('p',r.code+' '+r.label+' · '+r.evidence+(r.pending?' · 검토 필요':''))));
+  snapshot.append(node('p','검토 역할 예시 · '+result.reviewers.join(' / ')));
+  if(event.type==='decide')snapshot.append(node('p','직접 검토 '+event.read.length+'건 · 판단 사유 · '+event.reason));
+  const jump=node('button','이 사례의 현재 상태 보기 →','quiet');jump.onclick=()=>{filter='all';select(event.id)};
+  snapshot.append(jump);details.append(summary,snapshot);li.append(details);$('auditList').append(li);
+ }
+}
+$('more').onclick=()=>{const prev=shown;shown+=10;historyList();$('auditList').children[prev]?.querySelector('summary').focus()};
+$('auditFilter').onchange=()=>{shown=10;historyList()};
+$('reload').onclick=()=>confirmAction('저장본 복원','현재 화면에서만 진행한 변경과 입력은 사라집니다. 이 브라우저의 마지막 저장본을 열까요?',()=>{
+ const loaded=openStore();
+ if(['invalid','memory'].includes(loaded.mode)){fail('저장본을 읽지 못했습니다. 현재 화면을 유지합니다.');return}
+ store=loaded;filter='all';shown=10;render();$('toast').textContent=state.events.length?'마지막 저장본을 복원했습니다.':'저장된 이력이 없어 가상 사례를 열었습니다.';
+});
+$('reset').onclick=()=>confirmAction('전체 초기화','결정선의 모든 가상 이력과 입력을 지우고 초기 상태로 돌아갑니다. 지운 기록은 되돌릴 수 없습니다.',()=>{
+ const ok=store.reset();
+ filter='all';shown=10;$('auditFilter').value='all';render();
+ if(ok)$('toast').textContent='기기 저장본과 화면을 초기화했습니다.';
+ else fail(store.mode==='conflict'?'다른 화면에서 기록이 바뀌었습니다. 저장본을 복원한 뒤 다시 시도하세요.':'현재 화면만 초기화했습니다. 브라우저의 기존 저장본 삭제는 확인할 수 없습니다.');
+});
+render(false);
+if(state.events.length)$('toast').textContent='저장된 이력과 마지막 선택 사례를 불러왔습니다.';
+</script>
+</body>
+</html>
