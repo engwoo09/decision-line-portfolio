@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>가상 안내 데스크 · 도구 체험</title>
+  <link rel="stylesheet" href="template.css">
+  <script defer src="experience.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">본문 바로가기</a>
+<header>
+  <nav class="wrap" aria-label="체험 이동">
+    <a href="index.html" class="wordmark">포트폴리오 <small>익명 예시</small></a>
+    <div class="links"><a href="index.html#case">← 사례 설명</a><a href="#project">결정선</a></div>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <div class="intro compact">
+    <div><p class="kicker">도구 체험 · 가상 전시</p>
+    <h1>안내 데스크<span>.</span></h1>
+    <p class="lead">문의 유형을 선택한 뒤 문구를 골라 안내판에 어떻게 보일지 확인하세요. 이 화면에서는 게시하거나 전송하지 않습니다.</p></div>
+  </div>
+  <noscript>문구를 선택하고 미리 보려면 자바스크립트가 필요합니다.</noscript>
+  <section class="workbench" aria-label="문구 선택과 미리보기">
+    <div class="inputs">
+      <h2>안내 문구 선택</h2>
+      <label for="topic">문의 유형</label>
+      <select id="topic">
+        <option value="entry">입장 방법</option>
+        <option value="event">체험 행사 시작 시간</option>
+        <option value="exit">관람 후 퇴장</option>
+      </select>
+      <p id="note" class="hint"></p>
+      <fieldset><legend>안내 방식</legend>
+        <label><input name="tone" type="radio" value="brief" checked>짧은 안내</label>
+        <label><input name="tone" type="radio" value="full">자세한 안내</label>
+      </fieldset>
+      <div class="links">
+        <button class="button" id="preview">문구 미리보기 →</button>
+        <button id="reset">처음으로</button>
+      </div>
+    </div>
+    <div class="output">
+      <p class="kicker">가상 안내판</p>
+      <div class="sheet" aria-live="polite" aria-atomic="true">
+        <h3 id="heading">문구 선택 대기</h3>
+        <p id="copy">미리보기를 누르면 여기에 안내 문구가 표시됩니다.</p>
+      </div>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true">아직 선택한 문구가 없습니다.</p>
+    </div>
+  </section>
+  <section id="project" class="project" aria-labelledby="project-title">
+    <div><p class="kicker">다음 체험 · 예외 검토</p>
+    <h2 id="project-title">결정선 | Decision Line</h2>
+    <p>확인되지 않은 정보를 발견했다면 누가 검토해야 할까요? 가상 주문에서 담당자가 판단을 기록하는 과정을 따라가 보세요.</p></div>
+    <div class="launch">
+      <a class="button" href="decision-line/index.html" target="_blank" rel="noopener noreferrer">결정선 열기 ↗ <small>새 탭</small></a>
+      <p>가상 정보만 사용하세요. 이력은 기기에 남을 수 있습니다. 탭을 닫으면 체험 화면으로 돌아옵니다.</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a href="index.html#project">← 포트폴리오의 프로젝트 소개로</a></footer>
+</body>
+</html>
